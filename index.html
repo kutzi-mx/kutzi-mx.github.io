@@ -150,6 +150,14 @@ legend{font-weight:700;font-size:15px;padding:0;margin-bottom:6px}
 .como-llegar{display:inline-block;margin-top:12px;text-decoration:none;border:1.5px solid var(--chile);color:var(--chile);font-weight:700;padding:9px 18px;border-radius:999px}
 .como-llegar:hover{background:var(--chile);color:#fff}
 .lugar-info{margin:-6px 0 0;font-size:14px;color:var(--mole-suave)}
+.modo{display:grid;gap:10px}
+#lugar-lab[hidden]{display:none}
+.modo-op{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;border:1px solid var(--linea);border-radius:14px;padding:12px 14px;background:var(--blanco);font-weight:400;cursor:pointer}
+.modo-op:has(input:checked){border:2px solid var(--chile);background:var(--papel-2)}
+.modo-ico{width:44px;height:44px;border:1px solid var(--linea);border-radius:10px;display:grid;place-items:center;background:var(--blanco);color:var(--mole)}
+.modo-op b{display:block;font-size:16px}
+.modo-op small{display:block;color:var(--mole-suave);font-size:14px;line-height:1.3}
+.modo-op input{width:22px;height:22px;margin:0;accent-color:var(--chile)}
 .envio-nota{margin:0;font-size:14px;color:var(--nopal);font-weight:700}
 select{appearance:auto}
 .entrega{display:flex;gap:8px;flex-wrap:wrap}
@@ -262,7 +270,18 @@ footer strong{color:var(--mole)}
     <p class="envio-nota" id="envio-nota"></p>
     <div class="total"><span>Total</span><span id="total">$0</span></div>
     <form id="form" novalidate>
-      <label>¿Dónde lo recibes?<select id="lugar"></select></label>
+      <fieldset>
+        <legend>¿Cómo lo recibes?</legend>
+        <div class="modo">
+          <label class="modo-op"><span class="modo-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+            <span><b>Recoger aquí</b><small>C. Lisboa 325, Amp. Valle Quieto · Sin costo</small></span>
+            <input type="radio" name="modo" value="tienda"></label>
+          <label class="modo-op"><span class="modo-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-2v18"/><path d="M12 9h8v12"/><path d="M3 21h18"/><path d="M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg></span>
+            <span><b>Entrega en tu oficina</b><small id="modo-oficinas"></small></span>
+            <input type="radio" name="modo" value="oficina"></label>
+        </div>
+      </fieldset>
+      <label id="lugar-lab" hidden>¿En qué oficina?<select id="lugar"></select></label>
       <p class="lugar-info" id="lugar-info"></p>
       <label>Nombre<input id="nombre" autocomplete="name" required></label>
       <label id="area-lab">Área o piso <span>Para saber dónde entregarte</span><input id="area" required></label>
@@ -463,19 +482,21 @@ const ZONAS = {
   salud:      {nombre:"Ruta Ciudad Salud", costo:35, gratis:250, info:"Ruta de los jueves de 13:00 a 15:00. Pide a más tardar el miércoles."},
 };
 
-// Puntos de entrega. "zona" debe ser una de las claves de ZONAS.
+// Puntos de entrega (igual que la pestaña "Puntos de entrega" del Panel general).
+// Solo aparecen en la página los que tienen activo:true. Para activar uno, agrégale activo:true.
+// "zona" debe ser una de las claves de ZONAS.
 // La clave sirve para enlaces directos: ?lugar=axen
 const LUGARES = [
-  {clave:"tienda", nombre:"Recoger en tienda · C. Lisboa 325", tipo:"Tienda", zona:"tienda"},
+  {clave:"tienda", activo:true, nombre:"Recoger en tienda · C. Lisboa 325", tipo:"Tienda", zona:"tienda"},
 
   {clave:"iem", nombre:"Instituto Electoral de Michoacán (IEM)", tipo:"Gobierno", zona:"cerca"},
   {clave:"umsnh-cu", nombre:"UMSNH Ciudad Universitaria", tipo:"Educación", zona:"cerca"},
   {clave:"star-medica-hospital", nombre:"Hospital Star Médica Morelia", tipo:"Hospital", zona:"cerca"},
   {clave:"coca-cola", nombre:"Planta Coca-Cola Morelia", tipo:"Industria", zona:"cerca"},
-  {clave:"ario", nombre:"Fracc. Ario", tipo:"Otro", zona:"cerca", info:"Entregamos lunes, miércoles y viernes de 14:00 a 20:00. Pide un día antes."},
+  {clave:"ario", activo:true, nombre:"Fracc. Ario", tipo:"Otro", zona:"cerca", info:"Entregamos lunes, miércoles y viernes de 14:00 a 20:00. Pide un día antes."},
 
-  {clave:"axen", nombre:"Axen Capital", tipo:"Corporativo", zona:"centro", info:"Entregamos lunes, miércoles y viernes de 8:00 a 15:00. Pide un día antes."},
-  {clave:"registro-civil", nombre:"Registro Civil", tipo:"Oficina", zona:"centro", info:"Entregamos los martes de 8:00 a 15:00. Pide un día antes."},
+  {clave:"axen", activo:true, nombre:"Axen Capital", tipo:"Corporativo", zona:"centro", info:"Entregamos lunes, miércoles y viernes de 8:00 a 15:00. Pide un día antes."},
+  {clave:"registro-civil", activo:true, nombre:"Registro Civil", tipo:"Oficina", zona:"centro", info:"Entregamos los martes de 8:00 a 15:00. Pide un día antes."},
   {clave:"dif", nombre:"DIF Michoacán", tipo:"Gobierno", zona:"centro"},
   {clave:"sader", nombre:"Secretaría de Agricultura (SADER)", tipo:"Gobierno", zona:"centro"},
   {clave:"auditoria", nombre:"Auditoría Superior de Michoacán", tipo:"Gobierno", zona:"centro"},
@@ -498,7 +519,7 @@ const LUGARES = [
   {clave:"tec", nombre:"Tec de Monterrey Campus Morelia", tipo:"Educación", zona:"americas"},
   {clave:"knotion", nombre:"Knotion", tipo:"Corporativo", zona:"americas"},
 
-  {clave:"cinepolis", nombre:"Corporativo Cinépolis", tipo:"Corporativo", zona:"tresmarias", info:"Entregamos los lunes de 8:00 a 15:00. Pide un día antes."},
+  {clave:"cinepolis", activo:true, nombre:"Corporativo Cinépolis", tipo:"Corporativo", zona:"tresmarias", info:"Entregamos los lunes de 8:00 a 15:00. Pide un día antes."},
   {clave:"konexo", nombre:"Konexo Contact Center", tipo:"Call center", zona:"tresmarias"},
   {clave:"octopus", nombre:"Octopus Contact Center", tipo:"Call center", zona:"tresmarias"},
   {clave:"liverpool", nombre:"CAT Liverpool", tipo:"Call center", zona:"tresmarias"},
@@ -517,11 +538,18 @@ const LUGARES = [
 ];
 // Registro automático: URL de la aplicación web de Apps Script (vacío = solo WhatsApp)
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNu5Suwp6hOgT5llPu6pfOrjsb1sTdhIYLxZx2_iSVrbMu0Rb5HZ02la3iQWU9nWg/exec";
-function lugarSel(){ return LUGARES.find(l=>l.clave===$("#lugar").value) }
+const ACTIVOS = LUGARES.filter(l=>l.activo);
+const OFICINAS = ACTIVOS.filter(l=>l.tipo!=="Tienda").sort((a,b)=>(a.tipo==="Otro")-(b.tipo==="Otro"));
+const modo = () => (document.querySelector('input[name="modo"]:checked')||{}).value;
+function lugarSel(){
+  if(modo()==="tienda") return ACTIVOS.find(l=>l.tipo==="Tienda");
+  if(modo()==="oficina") return OFICINAS.find(l=>l.clave===$("#lugar").value);
+}
 function entrega(){ return lugarSel().nombre }
 function pintarLugar(){
   const l=lugarSel();
-  if(!l){ $("#lugar-info").textContent=""; $("#area-lab").style.display=""; pintarPanel(); return }
+  $("#lugar-lab").hidden = modo()!=="oficina";
+  if(!l){ $("#lugar-info").textContent=""; $("#area-lab").style.display = modo()==="tienda"?"none":""; pintarPanel(); return }
   const z=ZONAS[l.zona];
   const costo = !z.costo ? "Sin costo de envío."
     : `Envío ${dinero(z.costo)}`+(z.gratis!=null?`, gratis en pedidos desde ${dinero(z.gratis)}.`:".");
@@ -529,22 +557,26 @@ function pintarLugar(){
   $("#area-lab").style.display = l.tipo==="Tienda" ? "none" : "";
   pintarPanel();
 }
-// El selector agrupa los lugares por zona, en el orden de ZONAS
-$("#lugar").innerHTML = `<option value="">Elige tu lugar de trabajo o recoger en tienda</option>` +
-  Object.entries(ZONAS).map(([zk,z])=>{
-    const ls = LUGARES.filter(l=>l.zona===zk); if(!ls.length) return "";
-    return `<optgroup label="${z.nombre}">${ls.map(l=>`<option value="${l.clave}">${l.nombre}</option>`).join("")}</optgroup>`;
-  }).join("");
+// Opción "Entrega en tu oficina": lista de lugares activos (sin la tienda)
+$("#modo-oficinas").textContent = OFICINAS.map(l=>l.nombre).join(" · ");
+$("#lugar").innerHTML = `<option value="">Elige tu oficina</option>` +
+  OFICINAS.map(l=>`<option value="${l.clave}">${l.nombre}</option>`).join("");
 (function(){
   const m=(location.hash+"&"+location.search).match(/lugar=([\w-]+)/);
-  if(m && LUGARES.some(l=>l.clave===m[1])) $("#lugar").value=m[1];
+  const l = m && ACTIVOS.find(x=>x.clave===m[1]);
+  if(l){
+    document.querySelector(`input[name="modo"][value="${l.tipo==="Tienda"?"tienda":"oficina"}"]`).checked = true;
+    if(l.tipo!=="Tienda") $("#lugar").value = l.clave;
+  }
   pintarLugar();
 })();
 $("#lugar").addEventListener("change", pintarLugar);
+document.querySelectorAll('input[name="modo"]').forEach(r=>r.addEventListener("change", pintarLugar));
 function valido(){
   const e = $("#error");
   if(!lineas().length){ e.textContent="Agrega al menos un producto."; return false }
-  if(!lugarSel()){ e.textContent="Elige dónde recibes tu pedido."; $("#lugar").focus(); return false }
+  if(!modo()){ e.textContent="Elige si recoges aquí o te lo llevamos a tu oficina."; return false }
+  if(!lugarSel()){ e.textContent="Elige tu oficina."; $("#lugar").focus(); return false }
   if(!$("#nombre").value.trim()){ e.textContent="Escribe tu nombre."; $("#nombre").focus(); return false }
   if(lugarSel().tipo!=="Tienda" && !$("#area").value.trim()){ e.textContent="Escribe tu área o piso para poder entregarte."; $("#area").focus(); return false }
   e.textContent=""; return true;
