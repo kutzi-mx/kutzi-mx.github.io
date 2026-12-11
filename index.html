@@ -463,19 +463,21 @@ const ZONAS = {
   salud:      {nombre:"Ruta Ciudad Salud", costo:35, gratis:250, info:"Ruta de los jueves de 13:00 a 15:00. Pide a más tardar el miércoles."},
 };
 
-// Puntos de entrega. "zona" debe ser una de las claves de ZONAS.
+// Puntos de entrega (igual que la pestaña "Puntos de entrega" del Panel general).
+// Solo aparecen en la página los que tienen activo:true. Para activar uno, agrégale activo:true.
+// "zona" debe ser una de las claves de ZONAS.
 // La clave sirve para enlaces directos: ?lugar=axen
 const LUGARES = [
-  {clave:"tienda", nombre:"Recoger en tienda · C. Lisboa 325", tipo:"Tienda", zona:"tienda"},
+  {clave:"tienda", activo:true, nombre:"Recoger en tienda · C. Lisboa 325", tipo:"Tienda", zona:"tienda"},
 
   {clave:"iem", nombre:"Instituto Electoral de Michoacán (IEM)", tipo:"Gobierno", zona:"cerca"},
   {clave:"umsnh-cu", nombre:"UMSNH Ciudad Universitaria", tipo:"Educación", zona:"cerca"},
   {clave:"star-medica-hospital", nombre:"Hospital Star Médica Morelia", tipo:"Hospital", zona:"cerca"},
   {clave:"coca-cola", nombre:"Planta Coca-Cola Morelia", tipo:"Industria", zona:"cerca"},
-  {clave:"ario", nombre:"Fracc. Ario", tipo:"Otro", zona:"cerca", info:"Entregamos lunes, miércoles y viernes de 14:00 a 20:00. Pide un día antes."},
+  {clave:"ario", activo:true, nombre:"Fracc. Ario", tipo:"Otro", zona:"cerca", info:"Entregamos lunes, miércoles y viernes de 14:00 a 20:00. Pide un día antes."},
 
-  {clave:"axen", nombre:"Axen Capital", tipo:"Corporativo", zona:"centro", info:"Entregamos lunes, miércoles y viernes de 8:00 a 15:00. Pide un día antes."},
-  {clave:"registro-civil", nombre:"Registro Civil", tipo:"Oficina", zona:"centro", info:"Entregamos los martes de 8:00 a 15:00. Pide un día antes."},
+  {clave:"axen", activo:true, nombre:"Axen Capital", tipo:"Corporativo", zona:"centro", info:"Entregamos lunes, miércoles y viernes de 8:00 a 15:00. Pide un día antes."},
+  {clave:"registro-civil", activo:true, nombre:"Registro Civil", tipo:"Oficina", zona:"centro", info:"Entregamos los martes de 8:00 a 15:00. Pide un día antes."},
   {clave:"dif", nombre:"DIF Michoacán", tipo:"Gobierno", zona:"centro"},
   {clave:"sader", nombre:"Secretaría de Agricultura (SADER)", tipo:"Gobierno", zona:"centro"},
   {clave:"auditoria", nombre:"Auditoría Superior de Michoacán", tipo:"Gobierno", zona:"centro"},
@@ -498,7 +500,7 @@ const LUGARES = [
   {clave:"tec", nombre:"Tec de Monterrey Campus Morelia", tipo:"Educación", zona:"americas"},
   {clave:"knotion", nombre:"Knotion", tipo:"Corporativo", zona:"americas"},
 
-  {clave:"cinepolis", nombre:"Corporativo Cinépolis", tipo:"Corporativo", zona:"tresmarias", info:"Entregamos los lunes de 8:00 a 15:00. Pide un día antes."},
+  {clave:"cinepolis", activo:true, nombre:"Corporativo Cinépolis", tipo:"Corporativo", zona:"tresmarias", info:"Entregamos los lunes de 8:00 a 15:00. Pide un día antes."},
   {clave:"konexo", nombre:"Konexo Contact Center", tipo:"Call center", zona:"tresmarias"},
   {clave:"octopus", nombre:"Octopus Contact Center", tipo:"Call center", zona:"tresmarias"},
   {clave:"liverpool", nombre:"CAT Liverpool", tipo:"Call center", zona:"tresmarias"},
@@ -517,7 +519,8 @@ const LUGARES = [
 ];
 // Registro automático: URL de la aplicación web de Apps Script (vacío = solo WhatsApp)
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNu5Suwp6hOgT5llPu6pfOrjsb1sTdhIYLxZx2_iSVrbMu0Rb5HZ02la3iQWU9nWg/exec";
-function lugarSel(){ return LUGARES.find(l=>l.clave===$("#lugar").value) }
+const ACTIVOS = LUGARES.filter(l=>l.activo);
+function lugarSel(){ return ACTIVOS.find(l=>l.clave===$("#lugar").value) }
 function entrega(){ return lugarSel().nombre }
 function pintarLugar(){
   const l=lugarSel();
@@ -532,12 +535,12 @@ function pintarLugar(){
 // El selector agrupa los lugares por zona, en el orden de ZONAS
 $("#lugar").innerHTML = `<option value="">Elige tu lugar de trabajo o recoger en tienda</option>` +
   Object.entries(ZONAS).map(([zk,z])=>{
-    const ls = LUGARES.filter(l=>l.zona===zk); if(!ls.length) return "";
+    const ls = ACTIVOS.filter(l=>l.zona===zk); if(!ls.length) return "";
     return `<optgroup label="${z.nombre}">${ls.map(l=>`<option value="${l.clave}">${l.nombre}</option>`).join("")}</optgroup>`;
   }).join("");
 (function(){
   const m=(location.hash+"&"+location.search).match(/lugar=([\w-]+)/);
-  if(m && LUGARES.some(l=>l.clave===m[1])) $("#lugar").value=m[1];
+  if(m && ACTIVOS.some(l=>l.clave===m[1])) $("#lugar").value=m[1];
   pintarLugar();
 })();
 $("#lugar").addEventListener("change", pintarLugar);
